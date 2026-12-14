@@ -570,7 +570,7 @@
 
     // ===== 근태 유형 =====
     const ATTENDANCE_TYPES = {
-      NONE:            { label: "정상 근무",     shortLabel: "근무",   icon: "💼", weight: 0,   category: "work",     cell: "bg-white hover:bg-slate-50",                                        tip: "아래에서 상태를 선택해 등록하세요. 이미 등록된 근태는 '삭제' 버튼으로 지울 수 있습니다. 여러 날짜를 한꺼번에 바꾸려면 Ctrl(맥은 ⌘) + 클릭으로 셀을 여러 개 고른 뒤 '일괄 입력'을 누르세요." },
+      NONE:            { label: "정상 근무",     shortLabel: "근무",   icon: "💼", weight: 0,   category: "work",     cell: "bg-white hover:bg-slate-50",                                        tip: "아래에서 상태를 선택해 등록하세요. 이미 등록된 근태는 '삭제' 버튼으로 지울 수 있습니다." },
       VACATION:        { label: "연차",          shortLabel: "연차",   icon: "😴", weight: 1.0, category: "vacation", cell: "bg-blue-50 hover:bg-blue-100 border-l-2 border-blue-400 text-blue-900",  tip: "[휴가] 연차 등록 시 잔여 일수에서 1.0일이 자동 차감됩니다." },
       HALF_DAY:        { label: "반차",          shortLabel: "반차",   icon: "🕐", weight: 0.5, category: "vacation", cell: "bg-blue-50 hover:bg-blue-100 border-l-2 border-blue-300 text-blue-900",  tip: "[휴가] 반차 등록 시 잔여 일수에서 0.5일이 자동 차감됩니다." },
       SUMMER_VACATION: { label: "하기휴가",      shortLabel: "하기",   icon: "🏖️", weight: 0,   category: "special",  cell: "bg-sky-50 hover:bg-sky-100 border-l-2 border-sky-400 text-sky-900",       tip: "[휴가] 연차와 별도인 하기휴가 풀(기본 4일)에서 차감됩니다. 이월/사용/잔여(연차)에는 영향 없습니다." },
@@ -2068,7 +2068,11 @@
       const bulkNote = activeCell.bulk
         ? ` · 선택한 ${selectedCells.size}개 날짜에 한꺼번에 적용되며, 기존 근태는 덮어씁니다.`
         : '';
-      document.getElementById('modal-tip-text').textContent = config.tip + bulkNote;
+      // Ctrl+클릭 안내는 PC에서만 — 폰에는 Ctrl 키가 없어 할 수 없는 동작이다
+      const bulkHint = (!activeCell.bulk && currentSelectedTypeInModal === "NONE" && !isMobileView())
+        ? " 여러 날짜를 한꺼번에 바꾸려면 Ctrl(맥은 ⌘) + 클릭으로 셀을 여러 개 고른 뒤 '일괄 입력'을 누르세요."
+        : '';
+      document.getElementById('modal-tip-text').textContent = config.tip + bulkHint + bulkNote;
     }
     async function saveAttendanceChange() {
       if (activeCell.bulk) return saveBulkAttendance();
